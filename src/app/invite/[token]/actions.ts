@@ -35,5 +35,5 @@ export async function acceptInvite(formData: FormData) {
   }
 
   revalidatePath("/", "layout");
-  redirect("/invite/accepted");
+  redirect("/portal");
 }

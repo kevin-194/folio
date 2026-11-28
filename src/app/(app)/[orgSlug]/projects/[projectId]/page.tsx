@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { addMilestone, toggleMilestone } from "./actions";
+import { addMilestone, toggleMilestone, uploadDeliverable } from "./actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,7 +10,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { StatusBadge } from "@/components/status-badge";
 
 type Params = Promise<{ orgSlug: string; projectId: string }>;
-type SearchParams = Promise<{ error?: string }>;
+type SearchParams = Promise<{ error?: string; uploadError?: string }>;
+function formatSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 async function ProjectDetails({
   params,
@@ -20,7 +25,7 @@ async function ProjectDetails({
   searchParams: SearchParams;
 }) {
   const { orgSlug, projectId } = await params;
-  const { error } = await searchParams;
+  const { error, uploadError } = await searchParams;
   const supabase = await createServerSupabaseClient();
 
   const { data: org } = await supabase
@@ -52,6 +57,12 @@ async function ProjectDetails({
     .eq("project_id", project.id)
     .order("due_date", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: true });
+
+    const { data: deliverables } = await supabase
+  .from("deliverables")
+  .select("id, title, file_name, size_bytes, created_at")
+  .eq("project_id", project.id)
+  .order("created_at", { ascending: false });
 
   const doneCount = (milestones ?? []).filter((m) => m.is_done).length;
   const total = milestones?.length ?? 0;
@@ -140,6 +151,56 @@ async function ProjectDetails({
           Add milestone
         </Button>
       </form>
+
+      <h2 className="mt-10 text-lg font-semibold">Files</h2>
+
+{!deliverables || deliverables.length === 0 ? (
+  <p className="mt-2 text-muted-foreground">No files uploaded yet.</p>
+) : (
+  <ul className="mt-3 flex flex-col gap-2">
+    {deliverables.map((d) => (
+      <li key={d.id}>
+        <Card>
+          <CardContent className="flex flex-col py-3">
+            <span className="font-medium">{d.title}</span>
+            <span className="text-xs text-muted-foreground">
+              {d.file_name} · {formatSize(d.size_bytes)} ·{" "}
+              {d.created_at.slice(0, 10)}
+            </span>
+          </CardContent>
+        </Card>
+      </li>
+    ))}
+  </ul>
+)}
+
+<form action={uploadDeliverable} className="mt-6 flex flex-col gap-3">
+  <input type="hidden" name="orgSlug" value={orgSlug} />
+  <input type="hidden" name="projectId" value={project.id} />
+  <div className="flex flex-col gap-2">
+    <Label htmlFor="deliverableTitle">Title</Label>
+    <Input
+      id="deliverableTitle"
+      name="title"
+      placeholder="Homepage design v1"
+      required
+    />
+  </div>
+  <div className="flex flex-col gap-2">
+    <Label htmlFor="file">File (max 10 MB)</Label>
+    <Input
+      id="file"
+      name="file"
+      type="file"
+      required
+      accept=".pdf,.png,.jpg,.jpeg,.webp,.zip,.txt"
+    />
+  </div>
+  {uploadError && <p className="text-sm text-red-600">{uploadError}</p>}
+  <Button type="submit" className="self-start">
+    Upload file
+  </Button>
+</form>
     </>
   );
 }

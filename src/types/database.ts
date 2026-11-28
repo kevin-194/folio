@@ -100,6 +100,53 @@ export type Database = {
           },
         ]
       }
+      deliverables: {
+        Row: {
+          created_at: string
+          file_name: string
+          id: string
+          mime_type: string
+          org_id: string
+          project_id: string
+          size_bytes: number
+          storage_path: string
+          title: string
+          uploaded_by: string
+        }
+        Insert: {
+          created_at?: string
+          file_name: string
+          id?: string
+          mime_type: string
+          org_id: string
+          project_id: string
+          size_bytes: number
+          storage_path: string
+          title: string
+          uploaded_by: string
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          id?: string
+          mime_type?: string
+          org_id?: string
+          project_id?: string
+          size_bytes?: number
+          storage_path?: string
+          title?: string
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deliverables_project_id_org_id_fkey"
+            columns: ["project_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
       invitations: {
         Row: {
           accepted_at: string | null
@@ -292,6 +339,7 @@ export type Database = {
       }
       is_client_user: { Args: { target_client: string }; Returns: boolean }
       is_org_member: { Args: { target_org: string }; Returns: boolean }
+      is_org_member_by_path: { Args: { object_name: string }; Returns: boolean }
       is_project_client: { Args: { target_project: string }; Returns: boolean }
     }
     Enums: {

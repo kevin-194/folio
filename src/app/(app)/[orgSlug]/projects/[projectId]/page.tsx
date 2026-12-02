@@ -8,14 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { StatusBadge } from "@/components/status-badge";
+import { formatSize } from "@/lib/format-size";
 
 type Params = Promise<{ orgSlug: string; projectId: string }>;
 type SearchParams = Promise<{ error?: string; uploadError?: string }>;
-function formatSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
+
 
 async function ProjectDetails({
   params,
@@ -161,13 +158,18 @@ async function ProjectDetails({
     {deliverables.map((d) => (
       <li key={d.id}>
         <Card>
-          <CardContent className="flex flex-col py-3">
-            <span className="font-medium">{d.title}</span>
-            <span className="text-xs text-muted-foreground">
-              {d.file_name} · {formatSize(d.size_bytes)} ·{" "}
-              {d.created_at.slice(0, 10)}
-            </span>
-          </CardContent>
+          <CardContent className="flex items-center justify-between py-3">
+  <div className="flex flex-col">
+    <span className="font-medium">{d.title}</span>
+    <span className="text-xs text-muted-foreground">
+      {d.file_name} · {formatSize(d.size_bytes)} ·{" "}
+      {d.created_at.slice(0, 10)}
+    </span>
+  </div>
+  <a className="text-sm underline" href={`/files/${d.id}`}>
+    Download
+  </a>
+</CardContent>
         </Card>
       </li>
     ))}

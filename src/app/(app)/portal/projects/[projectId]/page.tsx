@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { formatSize } from "@/lib/format-size";
 
 type Params = Promise<{ projectId: string }>;
 
@@ -37,6 +38,12 @@ async function ClientProject({ params }: { params: Params }) {
     .eq("project_id", project.id)
     .order("due_date", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: true });
+
+     const { data: deliverables } = await supabase
+     .from("deliverables")
+     .select("id, title, file_name, size_bytes, created_at")
+     .eq("project_id", project.id)
+     .order("created_at", { ascending: false });
 
   const total = milestones?.length ?? 0;
   const doneCount = (milestones ?? []).filter((m) => m.is_done).length;
@@ -100,6 +107,34 @@ async function ClientProject({ params }: { params: Params }) {
           ))}
         </ul>
       )}
+       <h2 className="mt-10 text-lg font-semibold">Files</h2>
+
+{!deliverables || deliverables.length === 0 ? (
+  <p className="mt-2 text-muted-foreground">
+    No files have been shared yet.
+  </p>
+) : (
+  <ul className="mt-3 flex flex-col gap-2">
+    {deliverables.map((d) => (
+      <li key={d.id}>
+        <Card>
+          <CardContent className="flex items-center justify-between py-3">
+            <div className="flex flex-col">
+              <span className="font-medium">{d.title}</span>
+              <span className="text-xs text-muted-foreground">
+                {d.file_name} · {formatSize(d.size_bytes)} ·{" "}
+                {d.created_at.slice(0, 10)}
+              </span>
+            </div>
+            <a className="text-sm underline" href={`/files/${d.id}`}>
+              Download
+            </a>
+          </CardContent>
+        </Card>
+      </li>
+    ))}
+  </ul>
+)}
     </>
   );
 }

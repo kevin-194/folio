@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { StatusBadge } from "@/components/status-badge";
 import { formatSize } from "@/lib/format-size";
-
+import { DeliverableStatus } from "@/components/deliverable-status";
 type Params = Promise<{ orgSlug: string; projectId: string }>;
 type SearchParams = Promise<{ error?: string; uploadError?: string }>;
 
@@ -57,10 +57,32 @@ async function ProjectDetails({
 
     const { data: deliverables } = await supabase
   .from("deliverables")
-  .select("id, title, file_name, size_bytes, created_at")
+  .select("id, title, file_name, size_bytes, created_at, status")
   .eq("project_id", project.id)
   .order("created_at", { ascending: false });
 
+// Staff can read the history through the rule from Task 1
+const { data: reviews } = await supabase
+  .from("deliverable_reviews")
+  .select("deliverable_id, comment, created_at")
+  .eq("project_id", project.id);
+
+const reviewByFile = new Map(
+  (reviews ?? []).map((r) => [r.deliverable_id, r])
+);
+
+const counts = { pending: 0, approved: 0, changes_requested: 0 };
+for (const d of deliverables ?? []) counts[d.status] += 1;
+
+const summary = [
+  counts.approved > 0 ? `${counts.approved} approved` : null,
+  counts.pending > 0 ? `${counts.pending} waiting` : null,
+  counts.changes_requested > 0
+    ? `${counts.changes_requested} need changes`
+    : null,
+]
+  .filter(Boolean)
+  .join(" · ");
   const doneCount = (milestones ?? []).filter((m) => m.is_done).length;
   const total = milestones?.length ?? 0;
 
@@ -150,32 +172,58 @@ async function ProjectDetails({
       </form>
 
       <h2 className="mt-10 text-lg font-semibold">Files</h2>
+{summary && (
+  <p className="mt-1 text-sm text-muted-foreground">{summary}</p>
+)}
 
 {!deliverables || deliverables.length === 0 ? (
   <p className="mt-2 text-muted-foreground">No files uploaded yet.</p>
 ) : (
   <ul className="mt-3 flex flex-col gap-2">
-    {deliverables.map((d) => (
-      <li key={d.id}>
-        <Card>
-          <CardContent className="flex items-center justify-between py-3">
-  <div className="flex flex-col">
-    <span className="font-medium">{d.title}</span>
-    <span className="text-xs text-muted-foreground">
-      {d.file_name} · {formatSize(d.size_bytes)} ·{" "}
-      {d.created_at.slice(0, 10)}
-    </span>
-  </div>
-  <a className="text-sm underline" href={`/files/${d.id}`}>
-    Download
-  </a>
-</CardContent>
-        </Card>
-      </li>
-    ))}
+    {deliverables.map((d) => {
+      const review = reviewByFile.get(d.id);
+
+      return (
+        <li key={d.id}>
+          <Card>
+            <CardContent className="flex flex-col gap-2 py-3">
+              <div className="flex items-center justify-between">
+                <div className="flex flex-col">
+                  <span className="font-medium">{d.title}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {d.file_name} · {formatSize(d.size_bytes)} ·{" "}
+                    {d.created_at.slice(0, 10)}
+                  </span>
+                </div>
+                <a className="text-sm underline" href={`/files/${d.id}`}>
+                  Download
+                </a>
+              </div>
+
+              <DeliverableStatus
+                status={d.status}
+                viewer="staff"
+                clientName={client?.name ?? "the client"}
+                decidedOn={review?.created_at.slice(0, 10)}
+              />
+
+              {review?.comment && (
+                <p className="text-sm">Comment: {review.comment}</p>
+              )}
+
+              {d.status === "changes_requested" && (
+                <p className="text-xs text-muted-foreground">
+                  Upload a revised file below. It will be reviewed as a new
+                  file.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        </li>
+      );
+    })}
   </ul>
 )}
-
 <form action={uploadDeliverable} className="mt-6 flex flex-col gap-3">
   <input type="hidden" name="orgSlug" value={orgSlug} />
   <input type="hidden" name="projectId" value={project.id} />

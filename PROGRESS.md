@@ -36,3 +36,8 @@
 - [x] Upload form and file list on the staff project page
 - Learned: files and records are separate, random storage names, cleanup on failure
 - Moved to Day 7: client downloads
+## Day 7
+- [x] Client rules for reading deliverable records and files (is_client_of_file)
+- [x] Download route: checks access, then redirects to a 60-second signed URL
+- [x] Download links on the staff page; Files section on the client page
+- Learned: signed URLs, two locks (table rule + storage rule), access derived from the recorded file

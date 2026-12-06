@@ -46,6 +46,7 @@ export type Database = {
           org_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -76,6 +77,7 @@ export type Database = {
           name: string
           org_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -100,6 +102,48 @@ export type Database = {
           },
         ]
       }
+      deliverable_reviews: {
+        Row: {
+          comment: string | null
+          created_at: string
+          decision: Database["public"]["Enums"]["deliverable_status"]
+          deliverable_id: string
+          id: string
+          org_id: string
+          project_id: string
+          reviewer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          decision: Database["public"]["Enums"]["deliverable_status"]
+          deliverable_id: string
+          id?: string
+          org_id: string
+          project_id: string
+          reviewer_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          decision?: Database["public"]["Enums"]["deliverable_status"]
+          deliverable_id?: string
+          id?: string
+          org_id?: string
+          project_id?: string
+          reviewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deliverable_reviews_deliverable_id_org_id_project_id_fkey"
+            columns: ["deliverable_id", "org_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "deliverables"
+            referencedColumns: ["id", "org_id", "project_id"]
+          },
+        ]
+      }
       deliverables: {
         Row: {
           created_at: string
@@ -109,10 +153,12 @@ export type Database = {
           org_id: string
           project_id: string
           size_bytes: number
+          status: Database["public"]["Enums"]["deliverable_status"]
           storage_path: string
           title: string
           uploaded_by: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_name: string
@@ -121,6 +167,7 @@ export type Database = {
           org_id: string
           project_id: string
           size_bytes: number
+          status?: Database["public"]["Enums"]["deliverable_status"]
           storage_path: string
           title: string
           uploaded_by: string
@@ -133,6 +180,7 @@ export type Database = {
           org_id?: string
           project_id?: string
           size_bytes?: number
+          status?: Database["public"]["Enums"]["deliverable_status"]
           storage_path?: string
           title?: string
           uploaded_by?: string
@@ -159,6 +207,7 @@ export type Database = {
           org_id: string
           token_hash: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           client_id: string
@@ -198,6 +247,7 @@ export type Database = {
           role: Database["public"]["Enums"]["org_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           org_id: string
@@ -230,6 +280,7 @@ export type Database = {
           project_id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           due_date?: string | null
@@ -266,6 +317,7 @@ export type Database = {
           name: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -291,6 +343,7 @@ export type Database = {
           org_id: string
           status: Database["public"]["Enums"]["project_status"]
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -337,12 +390,22 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_client_of_file: { Args: { object_name: string }; Returns: boolean }
       is_client_user: { Args: { target_client: string }; Returns: boolean }
       is_org_member: { Args: { target_org: string }; Returns: boolean }
       is_org_member_by_path: { Args: { object_name: string }; Returns: boolean }
       is_project_client: { Args: { target_project: string }; Returns: boolean }
+      review_deliverable: {
+        Args: {
+          new_decision: Database["public"]["Enums"]["deliverable_status"]
+          review_comment?: string
+          target_deliverable: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
+      deliverable_status: "pending" | "approved" | "changes_requested"
       org_role: "owner" | "admin" | "member"
       project_status: "draft" | "active" | "completed" | "archived"
     }
@@ -475,6 +538,7 @@ export const Constants = {
   },
   public: {
     Enums: {
+      deliverable_status: ["pending", "approved", "changes_requested"],
       org_role: ["owner", "admin", "member"],
       project_status: ["draft", "active", "completed", "archived"],
     },

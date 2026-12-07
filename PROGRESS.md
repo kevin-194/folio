@@ -41,3 +41,10 @@
 - [x] Download route: checks access, then redirects to a 60-second signed URL
 - [x] Download links on the staff page; Files section on the client page
 - Learned: signed URLs, two locks (table rule + storage rule), access derived from the recorded file
+## Day 8
+- [x] Status on every file (pending, approved, changes requested) and a review history table
+- [x] review_deliverable: one database function checks every rule and writes the answer
+- [x] Client page: Approve or Request changes, with a comment required for changes
+- [x] Staff page: status, the client's comment, and a summary line
+- [x] Shared status component with different wording for staff and client
+- Learned: sensitive writes go through a function, allow-list of safe error messages, the page hides buttons but the database decides

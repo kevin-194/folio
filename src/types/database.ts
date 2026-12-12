@@ -102,6 +102,45 @@ export type Database = {
           },
         ]
       }
+      comments: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          org_id: string
+          project_id: string
+          side: Database["public"]["Enums"]["comment_side"]
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          org_id: string
+          project_id: string
+          side: Database["public"]["Enums"]["comment_side"]
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          org_id?: string
+          project_id?: string
+          side?: Database["public"]["Enums"]["comment_side"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_project_id_org_id_fkey"
+            columns: ["project_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
       deliverable_reviews: {
         Row: {
           comment: string | null
@@ -395,6 +434,10 @@ export type Database = {
       is_org_member: { Args: { target_org: string }; Returns: boolean }
       is_org_member_by_path: { Args: { object_name: string }; Returns: boolean }
       is_project_client: { Args: { target_project: string }; Returns: boolean }
+      post_comment: {
+        Args: { comment_body: string; target_project: string }
+        Returns: undefined
+      }
       review_deliverable: {
         Args: {
           new_decision: Database["public"]["Enums"]["deliverable_status"]
@@ -405,6 +448,7 @@ export type Database = {
       }
     }
     Enums: {
+      comment_side: "staff" | "client"
       deliverable_status: "pending" | "approved" | "changes_requested"
       org_role: "owner" | "admin" | "member"
       project_status: "draft" | "active" | "completed" | "archived"
@@ -538,6 +582,7 @@ export const Constants = {
   },
   public: {
     Enums: {
+      comment_side: ["staff", "client"],
       deliverable_status: ["pending", "approved", "changes_requested"],
       org_role: ["owner", "admin", "member"],
       project_status: ["draft", "active", "completed", "archived"],

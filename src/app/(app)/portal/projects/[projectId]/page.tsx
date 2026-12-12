@@ -4,16 +4,19 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { StatusBadge } from "@/components/status-badge";
+import { DeliverableStatus } from "@/components/deliverable-status";
+import { CommentThread, CommentForm } from "@/components/comments";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatSize } from "@/lib/format-size";
 import { reviewDeliverable } from "./actions";
-import { DeliverableStatus } from "@/components/deliverable-status";
 
 type Params = Promise<{ projectId: string }>;
-type SearchParams = Promise<{ reviewFile?: string; reviewError?: string }>;
-
-
+type SearchParams = Promise<{
+  reviewFile?: string;
+  reviewError?: string;
+  commentError?: string;
+}>;
 
 async function ClientProject({
   params,
@@ -23,7 +26,7 @@ async function ClientProject({
   searchParams: SearchParams;
 }) {
   const { projectId } = await params;
-  const { reviewFile, reviewError } = await searchParams;
+  const { reviewFile, reviewError, commentError } = await searchParams;
 
   // A malformed id can't match anything, so stop before asking the database
   if (!z.string().uuid().safeParse(projectId).success) notFound();
@@ -67,6 +70,13 @@ async function ClientProject({
   const reviewByFile = new Map(
     (reviews ?? []).map((r) => [r.deliverable_id, r])
   );
+
+  // RLS lets a client read the comments of their own projects
+  const { data: comments } = await supabase
+    .from("comments")
+    .select("id, side, body, created_at")
+    .eq("project_id", project.id)
+    .order("created_at", { ascending: true });
 
   const total = milestones?.length ?? 0;
   const doneCount = (milestones ?? []).filter((m) => m.is_done).length;
@@ -156,10 +166,10 @@ async function ClientProject({
                     </div>
 
                     <DeliverableStatus
-  status={d.status}
-  viewer="client"
-  decidedOn={review?.created_at.slice(0, 10)}
-/>
+                      status={d.status}
+                      viewer="client"
+                      decidedOn={review?.created_at.slice(0, 10)}
+                    />
 
                     {d.status === "pending" ? (
                       <form
@@ -214,6 +224,14 @@ async function ClientProject({
           })}
         </ul>
       )}
+
+      <h2 className="mt-10 text-lg font-semibold">Comments</h2>
+      <CommentThread
+  comments={comments ?? []}
+  clientName={client?.name ?? "The client"}
+  viewer="client"
+/>
+      <CommentForm view="client" projectId={project.id} error={commentError} />
     </>
   );
 }

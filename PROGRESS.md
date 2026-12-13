@@ -47,4 +47,10 @@
 - [x] Client page: Approve or Request changes, with a comment required for changes
 - [x] Staff page: status, the client's comment, and a summary line
 - [x] Shared status component with different wording for staff and client
-- Learned: sensitive writes go through a function, allow-list of safe error messages, the page hides buttons but the database decides
+- Learned: sensitive writes go through a function, allow-list of safe error messages, the page hides buttons but the database decides       
+## Day 9
+- [x] comments table with RLS: staff read by org, client reads by project
+- [x] post_comment: one function decides the side and records the real author
+- [x] Shared chat-style thread (staff indigo, client green, own messages on the right)
+- [x] Thread and form on both the agency and client project pages
+- Learned: never ask the browser for facts the database knows, and a return address must be built from checked pieces                                                                                    

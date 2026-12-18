@@ -99,7 +99,7 @@ export async function toggleMilestone(formData: FormData) {
   revalidatePath(pageUrl);
   redirect(pageUrl);
 }
-const MAX_BYTES=10 * 1024 * 1024;
+const MAX_BYTES=4 * 1024 * 1024;
 const ALLOWED_TYPES=new Set([
 "application/pdf",
 "image/png",
@@ -143,7 +143,7 @@ export async function uploadDeliverable(formData: FormData) {
     uploadFail(pageUrl, "Choose a file to upload");
   }
   if (file.size > MAX_BYTES) {
-    uploadFail(pageUrl, "That file is larger than 10 MB");
+    uploadFail(pageUrl, "That file is larger than 4 MB");
   }
   if (!ALLOWED_TYPES.has(file.type)) {
     uploadFail(pageUrl, "Use a PDF, PNG, JPG, WebP, ZIP or TXT file");

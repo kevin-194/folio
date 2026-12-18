@@ -255,7 +255,7 @@ async function ProjectDetails({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="file">File (max 10 MB)</Label>
+          <Label htmlFor="file">File (max 4 MB)</Label>
           <Input
             id="file"
             name="file"

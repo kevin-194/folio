@@ -34,3 +34,17 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+# Folio
+
+A client portal for agencies: share work, collect approvals, and talk in one place.
+
+**Live demo:** https://folio-teal-mu.vercel.app
+## Try it
+
+Open the live demo and log in with either account (password: `FolioDemo2026!`):
+
+- **Agency owner:** `demo-agency@example.com`
+- **Client:** `demo-client@example.com`
+
+The demo data can be reset at any time with `npm run seed`.

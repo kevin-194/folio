@@ -53,4 +53,12 @@
 - [x] post_comment: one function decides the side and records the real author
 - [x] Shared chat-style thread (staff indigo, client green, own messages on the right)
 - [x] Thread and form on both the agency and client project pages
-- Learned: never ask the browser for facts the database knows, and a return address must be built from checked pieces                                                                                    
+- Learned: never ask the browser for facts the database knows, and a return address must be built from checked pieces    
+## Day 11
+- [x] Upload limit lowered to 4 MB to fit Vercel's request limit
+- [x] Deployed to Vercel, with Supabase settings as environment variables
+- [x] Found and fixed a runtime error from the logs (missing env vars)
+- [x] 2FA on the hosting account, live link in the README
+- [x] Demo data script (npm run seed): resets, then builds an agency, clients, projects, files, reviews and comments
+- Learned: build errors and runtime errors live in different logs; NEXT_PUBLIC_ values are fixed in at build time; a seed should be able to run again safely
+- Layer 1 (the core app) is finished and live                                                                                

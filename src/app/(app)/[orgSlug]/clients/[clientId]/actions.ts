@@ -1,10 +1,12 @@
 "use server";
 
-import { createHash,randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { sendEmail } from "@/lib/email";
+import { inviteEmail } from "@/lib/emails/invite";
 
 const schema = z.object({
   orgSlug: z.string().min(1),
@@ -38,7 +40,7 @@ export async function createInvite(formData: FormData) {
 
   const { data: org } = await supabase
     .from("organizations")
-    .select("id")
+    .select("id, name")
     .eq("slug", parsed.data.orgSlug)
     .maybeSingle();
 
@@ -64,6 +66,14 @@ export async function createInvite(formData: FormData) {
     redirect(`${pageUrl}?error=${encodeURIComponent(message)}`);
   }
 
+  // The invite is saved. Now try to email it. A failed email never undoes the invite.
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const mail = inviteEmail({
+    agencyName: org.name,
+    link: `${siteUrl}/invite/${token}`,
+  });
+  const sent = await sendEmail({ to: parsed.data.email, ...mail });
+
   revalidatePath(pageUrl);
-  redirect(`${pageUrl}?invite=${token}`);
+  redirect(`${pageUrl}?invite=${token}&emailed=${sent ? "yes" : "no"}`);
 }

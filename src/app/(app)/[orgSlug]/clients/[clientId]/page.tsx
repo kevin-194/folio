@@ -9,8 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 
 type Params = Promise<{ orgSlug: string; clientId: string }>;
-type SearchParams = Promise<{ error?: string; invite?: string }>;
-
+type SearchParams = Promise<{ error?: string; invite?: string; emailed?: string }>;
 async function ClientDetails({
   params,
   searchParams,
@@ -19,7 +18,8 @@ async function ClientDetails({
   searchParams: SearchParams;
 }) {
   const { orgSlug, clientId } = await params;
-  const { error, invite } = await searchParams;
+ const { error, invite, emailed } = await searchParams;
+ const testMode = Boolean(process.env.EMAIL_TEST_RECIPIENT);
   const supabase = await createServerSupabaseClient();
 
   const { data: org } = await supabase
@@ -68,18 +68,29 @@ async function ClientDetails({
       </p>
 
       {invite && (
-        <div className="mt-4 rounded-md border bg-muted p-3">
-          <p className="text-sm font-medium">Invite link created</p>
-          <p className="text-xs text-muted-foreground">
-            Copy it now. It won't be shown again.
-          </p>
-          <Input
-            readOnly
-            className="mt-2"
-            value={`${siteUrl}/invite/${invite}`}
-          />
-        </div>
-      )}
+  <div className="mt-4 rounded-md border bg-muted p-3">
+    <p className="text-sm font-medium">Invite created</p>
+    {emailed === "yes" ? (
+      <p className="text-xs text-muted-foreground">
+        {testMode
+          ? "An email was sent, to your own inbox because test mode is on."
+          : "An email with the link was sent to the client."}
+      </p>
+    ) : (
+      <p className="text-xs text-red-600">
+        We couldn't send the email. Copy the link below and send it yourself.
+      </p>
+    )}
+    <p className="mt-1 text-xs text-muted-foreground">
+      Copy the link now. It won't be shown again.
+    </p>
+    <Input
+      readOnly
+      className="mt-2"
+      value={`${siteUrl}/invite/${invite}`}
+    />
+  </div>
+)}
 
       <form action={createInvite} className="mt-4 flex flex-col gap-3">
         <input type="hidden" name="orgSlug" value={orgSlug} />

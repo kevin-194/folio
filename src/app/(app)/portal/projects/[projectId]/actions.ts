@@ -4,6 +4,8 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { sendEmail } from "@/lib/email";
+import { reviewEmail } from "@/lib/emails/review";
 
 const schema = z.object({
   projectId: z.string().uuid(),
@@ -60,6 +62,35 @@ export async function reviewDeliverable(formData: FormData) {
         ? error.message
         : "Something went wrong. Please try again."
     );
+  }
+
+  // The answer is saved. Now try to tell the agency.
+  // A failed email must never undo the answer or show the client an error.
+  try {
+    const { data: notice } = await supabase.rpc("review_notice_details", {
+      target_deliverable: parsed.data.deliverableId,
+    });
+    const details = notice?.[0];
+
+    if (
+      details &&
+      details.contact_email &&
+      (details.decision === "approved" ||
+        details.decision === "changes_requested")
+    ) {
+      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+      const mail = reviewEmail({
+        clientName: details.client_name,
+        fileTitle: details.file_title,
+        projectName: details.project_name,
+        decision: details.decision,
+        comment: details.comment,
+        link: `${siteUrl}/${encodeURIComponent(details.org_slug)}/projects/${details.project_id}`,
+      });
+      await sendEmail({ to: details.contact_email, ...mail });
+    }
+  } catch (emailError) {
+    console.error("Review email step failed:", emailError);
   }
 
   revalidatePath(pageUrl);

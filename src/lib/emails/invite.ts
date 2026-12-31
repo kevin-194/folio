@@ -1,12 +1,4 @@
-// Turns text into something safe to place inside HTML
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+import { escapeHtml, oneLine } from "@/lib/emails/html";
 
 export function inviteEmail({
   agencyName,
@@ -15,8 +7,7 @@ export function inviteEmail({
   agencyName: string;
   link: string;
 }) {
-  // A subject must be one plain line
-  const subject = `${agencyName.replace(/[\r\n]+/g, " ")} invited you to Folio`;
+  const subject = oneLine(`${agencyName} invited you to Folio`);
 
   const name = escapeHtml(agencyName);
   const safeLink = escapeHtml(link);

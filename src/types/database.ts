@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.1"
   }
   graphql_public: {
     Tables: {
@@ -350,6 +350,7 @@ export type Database = {
       }
       organizations: {
         Row: {
+          contact_email: string | null
           created_at: string
           created_by: string
           id: string
@@ -358,6 +359,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          contact_email?: string | null
           created_at?: string
           created_by: string
           id?: string
@@ -365,6 +367,7 @@ export type Database = {
           slug: string
         }
         Update: {
+          contact_email?: string | null
           created_at?: string
           created_by?: string
           id?: string
@@ -445,6 +448,20 @@ export type Database = {
           target_deliverable: string
         }
         Returns: undefined
+      }
+      review_notice_details: {
+        Args: { target_deliverable: string }
+        Returns: {
+          client_name: string
+          comment: string
+          contact_email: string
+          decision: Database["public"]["Enums"]["deliverable_status"]
+          file_title: string
+          org_name: string
+          org_slug: string
+          project_id: string
+          project_name: string
+        }[]
       }
     }
     Enums: {

@@ -108,7 +108,7 @@ async function main() {
   const org = ok(
     await admin
       .from("organizations")
-      .insert({ name: AGENCY_NAME, slug: AGENCY_SLUG, created_by: agencyUserId })
+      .insert({ name: AGENCY_NAME, slug: AGENCY_SLUG, created_by: agencyUserId, contact_email: AGENCY_EMAIL })
       .select("id")
       .single(),
     "create agency"

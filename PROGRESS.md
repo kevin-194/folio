@@ -61,4 +61,13 @@
 - [x] 2FA on the hosting account, live link in the README
 - [x] Demo data script (npm run seed): resets, then builds an agency, clients, projects, files, reviews and comments
 - Learned: build errors and runtime errors live in different logs; NEXT_PUBLIC_ values are fixed in at build time; a seed should be able to run again safely
-- Layer 1 (the core app) is finished and live                                                                                
+- Layer 1 (the core app) is finished and live     
+## Day 12
+- [x] Resend set up in test mode (no domain), with a reusable sendEmail function that never throws
+- [x] Invite email: the invite is saved first, then emailed, and the link stays on screen as a backup
+- [x] contact_email on each agency, filled from the creator's login email
+- [x] review_notice_details: a narrow database function that hands the review email's details only to the person who answered
+- [x] Review email to the agency, sent only after the answer is saved
+- [x] Every value a person typed is escaped before it goes into an email
+- Learned: email is a side effect that must never break the main job; hand-built HTML needs hand-made escaping; use a function instead of a wide read rule when only a few fields are needed
+- Next: live updates                                                                           
